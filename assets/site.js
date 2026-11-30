@@ -13,30 +13,26 @@
   const CONSENT_KEY = 'cc_analytics_consent_v1';
   const COOKIE_DOMAIN = '.cagricakir.com.tr';
   const pagePath = window.location.pathname;
-  if (window.location.search !== '' || window.location.hash !== '') return;
+  const hasUrlData = window.location.search !== '' || window.location.hash !== '';
   const DISABLE_KEY = `ga-disable-${MEASUREMENT_ID}`;
   window[DISABLE_KEY] = true;
 
   const isEnglish = document.documentElement.lang.toLowerCase().startsWith('en');
   const copy = isEnglish
-    ? {
-        title: 'Your analytics choice',
-        body: 'With your permission, Google Analytics helps measure visits and improve this site. It is not loaded before you accept.',
-        accept: 'Accept analytics',
-        reject: 'Reject',
-        manage: 'Cookie preferences',
-        privacy: 'Privacy notice',
-        privacyHref: 'privacy.html',
-      }
-    : {
-        title: 'Analiz tercihiniz',
-        body: 'İzninizle Google Analytics ziyaretleri ölçmeye ve siteyi geliştirmeye yardımcı olur. Kabul etmeden önce yüklenmez.',
-        accept: 'Analizi kabul et',
-        reject: 'Reddet',
-        manage: 'Çerez tercihleri',
-        privacy: 'Gizlilik bildirimi',
-        privacyHref: 'gizlilik.html',
-      };
+    ? { privacy: 'Privacy notice', privacyHref: 'privacy.html', enabled: 'Analytics is on.', disabled: 'Analytics is off.' }
+    : { privacy: 'Gizlilik bildirimi', privacyHref: 'gizlilik.html', enabled: 'Analiz açık.', disabled: 'Analiz kapalı.' };
+
+  document.querySelectorAll('.footer-links').forEach((links) => {
+    if (links.querySelector('[data-privacy-link]')) return;
+    const link = document.createElement('a');
+    link.href = copy.privacyHref;
+    link.textContent = copy.privacy;
+    link.dataset.privacyLink = 'true';
+    links.append(link);
+  });
+
+  const preferences = document.getElementById('analytics-preferences');
+  if (hasUrlData && !preferences) return;
 
   window.dataLayer = window.dataLayer || [];
   const gtag =
@@ -82,7 +78,7 @@
       window.localStorage.setItem(CONSENT_KEY, value);
     } catch (_error) {
       // Restricted browsers may disable storage. The current-page choice still
-      // applies, and the visitor is asked again on a later visit.
+      // applies but cannot be restored on a later visit.
     }
   };
 
@@ -110,6 +106,7 @@
   };
 
   const loadAnalytics = () => {
+    if (hasUrlData) return;
     const wasEnabled = analyticsEnabled;
     window[DISABLE_KEY] = false;
     analyticsEnabled = true;
@@ -147,96 +144,26 @@
     clearAnalyticsCookies();
   };
 
-  const banner = document.createElement('section');
-  banner.className = 'consent-banner';
-  banner.hidden = true;
-  banner.setAttribute('role', 'dialog');
-  banner.tabIndex = -1;
-  banner.setAttribute('aria-labelledby', 'consent-title');
-  banner.setAttribute('aria-describedby', 'consent-description');
+  if (preferences) {
+    const status = document.getElementById('analytics-status');
+    const updateStatus = (value) => {
+      status.textContent = value === 'granted' ? copy.enabled : copy.disabled;
+    };
+    const setConsent = (value) => {
+      saveConsent(value);
+      if (value === 'granted') {
+        loadAnalytics();
+      } else {
+        disableAnalytics();
+      }
+      updateStatus(value);
+    };
 
-  const content = document.createElement('div');
-  content.className = 'consent-banner__content';
-
-  const text = document.createElement('div');
-  text.className = 'consent-banner__text';
-  const title = document.createElement('strong');
-  title.id = 'consent-title';
-  title.textContent = copy.title;
-  const description = document.createElement('p');
-  description.id = 'consent-description';
-  description.textContent = copy.body;
-  const privacy = document.createElement('a');
-  privacy.href = copy.privacyHref;
-  privacy.textContent = copy.privacy;
-  text.append(title, description, privacy);
-
-  const actions = document.createElement('div');
-  actions.className = 'consent-banner__actions';
-  const reject = document.createElement('button');
-  reject.type = 'button';
-  reject.className = 'consent-button consent-button--secondary';
-  reject.textContent = copy.reject;
-  const accept = document.createElement('button');
-  accept.type = 'button';
-  accept.className = 'consent-button consent-button--primary';
-  accept.textContent = copy.accept;
-  actions.append(reject, accept);
-  content.append(text, actions);
-  banner.append(content);
-
-  const manage = document.createElement('button');
-  manage.type = 'button';
-  manage.className = 'consent-manage';
-  manage.textContent = copy.manage;
-  manage.hidden = true;
-
-  const showBanner = () => {
-    banner.hidden = false;
-    manage.hidden = true;
-    banner.focus();
-  };
-
-  const hideBanner = () => {
-    banner.hidden = true;
-    manage.hidden = false;
-  };
-
-  const setConsent = (value) => {
-    saveConsent(value);
-    if (value === 'granted') {
-      loadAnalytics();
-    } else {
-      disableAnalytics();
-    }
-    hideBanner();
-  };
-
-  accept.addEventListener('click', () => setConsent('granted'));
-  reject.addEventListener('click', () => setConsent('denied'));
-  manage.addEventListener('click', showBanner);
-  banner.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && readConsent()) hideBanner();
-  });
-
-  document.querySelectorAll('.footer-links').forEach((links) => {
-    if (links.querySelector('[data-privacy-link]')) return;
-    const link = document.createElement('a');
-    link.href = copy.privacyHref;
-    link.textContent = copy.privacy;
-    link.dataset.privacyLink = 'true';
-    links.append(link);
-  });
-
-  document.body.append(banner, manage);
-
-  const storedConsent = readConsent();
-  if (storedConsent === 'granted') {
-    loadAnalytics();
-    manage.hidden = false;
-  } else if (storedConsent === 'denied') {
-    manage.hidden = false;
-  } else {
-    showBanner();
+    document.getElementById('analytics-accept').addEventListener('click', () => setConsent('granted'));
+    document.getElementById('analytics-reject').addEventListener('click', () => setConsent('denied'));
+    updateStatus(readConsent());
+    preferences.hidden = false;
   }
+
+  if (readConsent() === 'granted') loadAnalytics();
 })();

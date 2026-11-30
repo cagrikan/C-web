@@ -153,6 +153,45 @@ try{
       errors.push(id+': '+String(e));console.error('FAIL '+id+': '+e);
     }finally{await page.close();}
   }
+  for(const [home,privacy,width] of [['index.html','gizlilik.html',390],['index_en.html','privacy.html',1440]]){
+    const id='analytics-'+privacy,context=await browser.createBrowserContext();
+    try{
+      const page=await context.newPage(),base='http://127.0.0.1:'+port+'/';
+      let googleLoads=0;
+      await page.setViewport({width,height:900});
+      await page.setRequestInterception(true);
+      page.on('request',request=>{
+        const url=request.url();
+        if(url.startsWith(base)||url.startsWith('data:'))return request.continue();
+        if(url.startsWith('https://www.googletagmanager.com/gtag/js?')){
+          googleLoads++;
+          return request.respond({status:200,contentType:'application/javascript',body:'/* intercepted for smoke test */'});
+        }
+        return request.abort();
+      });
+      await page.goto(base+home,{waitUntil:'load'});
+      assert.equal(await page.$('.consent-banner,.consent-manage,#analytics-preferences'),null);
+      assert.equal(googleLoads,0);
+      const footerLink='footer a[data-privacy-link]';
+      assert.equal(await page.$eval(footerLink,link=>link.getAttribute('href')),privacy);
+      await Promise.all([page.waitForNavigation(),page.click(footerLink)]);
+      assert.ok(await page.$('#analytics-preferences:not([hidden])'));
+      assert.equal(await page.$('.consent-banner,.consent-manage'),null);
+      assert.equal(googleLoads,0);
+      await page.click('#analytics-accept');
+      await page.waitForFunction(()=>Array.from(window.dataLayer||[]).some(args=>args[0]==='event'&&args[1]==='page_view'));
+      assert.equal(googleLoads,1);
+      await page.click('#analytics-reject');
+      assert.equal(await page.evaluate(()=>localStorage.getItem('cc_analytics_consent_v1')),'denied');
+      await page.goto(base+home,{waitUntil:'load'});
+      assert.equal(googleLoads,1);
+      assert.equal(await page.$('.consent-banner,.consent-manage,#analytics-preferences'),null);
+      results.push({id,width,googleLoads});
+      console.log('PASS '+id+' opt-in and withdrawal without a banner');
+    }catch(e){
+      errors.push(id+': '+String(e));console.error('FAIL '+id+': '+e);
+    }finally{await context.close();}
+  }
 }finally{
   if(browser)await browser.close();
   server.close();

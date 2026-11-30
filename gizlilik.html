@@ -36,7 +36,15 @@
       <h2>İzin verdiğinizde</h2>
       <p>Google Analytics; görüntülenen sayfa, yaklaşık konum, cihaz ve tarayıcı türü, yönlendiren kaynak ve sayfa etkileşimleri gibi kullanım verilerini işleyebilir. Bu site reklam depolamasını ve reklam kişiselleştirmesini etkinleştirmez.</p>
       <h2>Tercihinizi değiştirme</h2>
-      <p>Sayfanın sağ altındaki “Çerez tercihleri” düğmesiyle izninizi istediğiniz zaman değiştirebilirsiniz. Reddettiğinizde analiz depolaması durdurulur ve bu site tarafından erişilebilen Google Analytics çerezleri temizlenir.</p>
+      <p>Analiz izninizi aşağıdan istediğiniz zaman değiştirebilirsiniz. Analizi kapattığınızda Google Analytics durdurulur ve bu site tarafından erişilebilen Google Analytics çerezleri temizlenir.</p>
+      <div id="analytics-preferences" hidden>
+        <p id="analytics-status" role="status"></p>
+        <div class="analytics-preferences__actions">
+          <button id="analytics-accept" type="button">Analizi aç</button>
+          <button id="analytics-reject" type="button">Analizi kapat</button>
+        </div>
+      </div>
+      <noscript><p>Analiz tercihinizi değiştirmek için JavaScript gerekir.</p></noscript>
       <h2>İletişim</h2>
       <p>Gizlilikle ilgili sorularınız için <a href="mailto:mail@cagricakir.com.tr">mail@cagricakir.com.tr</a> adresinden iletişim kurabilirsiniz. Google’ın verileri nasıl işlediği hakkında <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Gizlilik Politikası</a> üzerinden bilgi alabilirsiniz.</p>
     </article>
