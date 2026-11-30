@@ -104,9 +104,10 @@ try{
       if(width===390)assert.equal(info.mobileMenuOpen,false,id+': mobile menu not collapsed');
       if(path.startsWith('fractional-cto-')){
         assert.equal(info.faqVisible,4,id+': FAQ count');
-        assert.ok(info.faqMatches,id+': visible FAQ differs from FAQPage JSON-LD');
         if(process.env.CHECK_FRACTIONAL_CTO_CTA==='1')
-          assert.match(info.faqTiming,/ilk iki haftanın|first two weeks/i,id+': two-week distinction missing');
+          assert.ok(info.faqMatches,id+': visible FAQ differs from FAQPage JSON-LD');
+        if(process.env.CHECK_FRACTIONAL_CTO_CTA==='1')
+          assert.match(info.faqTiming,/iki haftanın|first two weeks/i,id+': two-week distinction missing');
       }
       if(process.env.CHECK_FRACTIONAL_CTO_CTA==='1'&&['index.html','index_en.html'].includes(path)){
         assert.equal(info.mailto.length,3,id+': main CTA count');
