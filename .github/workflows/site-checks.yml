@@ -20,3 +20,20 @@ jobs:
         run: python3 scripts/validate_site.py
       - name: Test analytics consent payload
         run: node --test tests/analytics-consent.test.mjs
+      - name: Set up browser test runtime
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser automation
+        run: npm install --no-save --package-lock=false puppeteer-core@24.26.1
+      - name: Smoke test responsive pages and gallery
+        env:
+          CHECK_FRACTIONAL_CTO_CTA: '1'
+        run: node tests/browser-smoke.mjs
+      - name: Save browser QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-smoke-cta
+          path: browser-smoke-artifacts/
+          if-no-files-found: ignore
