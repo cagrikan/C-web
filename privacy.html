@@ -36,7 +36,15 @@
       <h2>When you consent</h2>
       <p>Google Analytics may process usage data such as the page viewed, approximate location, device and browser type, referral source and page interactions. This site does not enable advertising storage or personalised advertising.</p>
       <h2>Changing your choice</h2>
-      <p>You can change your choice at any time using the “Cookie preferences” button at the bottom-right of the page. When you reject analytics, analytics storage is denied and Google Analytics cookies accessible to this site are removed.</p>
+      <p>You can change your analytics choice below at any time. Turning analytics off stops Google Analytics and removes its cookies accessible to this site.</p>
+      <div id="analytics-preferences" hidden>
+        <p id="analytics-status" role="status"></p>
+        <div class="analytics-preferences__actions">
+          <button id="analytics-accept" type="button">Turn analytics on</button>
+          <button id="analytics-reject" type="button">Turn analytics off</button>
+        </div>
+      </div>
+      <noscript><p>JavaScript is needed to change your analytics choice.</p></noscript>
       <h2>Contact</h2>
       <p>For privacy questions, contact <a href="mailto:mail@cagricakir.com.tr">mail@cagricakir.com.tr</a>. Learn more about Google’s processing in the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>.</p>
     </article>

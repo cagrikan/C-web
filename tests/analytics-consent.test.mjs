@@ -38,16 +38,22 @@ class FakeElement {
   }
 }
 
-const runPage = ({ consent, search = '', hash = '' } = {}) => {
+const runPage = ({ consent, search = '', hash = '', lang = 'tr', preferences = false } = {}) => {
   const elements = [];
+  const footer = new FakeElement('div', elements);
+  if (preferences) {
+    for (const id of ['analytics-preferences', 'analytics-status', 'analytics-accept', 'analytics-reject']) {
+      const element = new FakeElement(id.includes('accept') || id.includes('reject') ? 'button' : 'div', elements);
+      element.id = id;
+    }
+  }
   const appendedScripts = [];
   const cookieWrites = [];
   const storage = new Map();
   if (consent) storage.set('cc_analytics_consent_v1', consent);
 
   const document = {
-    body: { append() {} },
-    documentElement: { lang: 'tr' },
+    documentElement: { lang },
     head: {
       append(element) {
         if (element.tagName === 'script') appendedScripts.push(element);
@@ -60,8 +66,8 @@ const runPage = ({ consent, search = '', hash = '' } = {}) => {
     getElementById(id) {
       return elements.find((element) => element.id === id) || null;
     },
-    querySelectorAll() {
-      return [];
+    querySelectorAll(selector) {
+      return selector === '.footer-links' ? [footer] : [];
     },
   };
   Object.defineProperty(document, 'cookie', {
@@ -78,7 +84,7 @@ const runPage = ({ consent, search = '', hash = '' } = {}) => {
       hash,
       hostname: 'cagricakir.com.tr',
       origin: 'https://cagricakir.com.tr',
-      pathname: '/index.html',
+      pathname: preferences ? (lang === 'en' ? '/privacy.html' : '/gizlilik.html') : '/index.html',
       search,
     },
     matchMedia: () => ({ addEventListener() {}, matches: false }),
@@ -92,6 +98,7 @@ const runPage = ({ consent, search = '', hash = '' } = {}) => {
     },
     cookieWrites,
     elements,
+    footer,
     storage,
     window,
   };
@@ -143,12 +150,10 @@ test('excludes URLs carrying query or hash data', () => {
 });
 
 test('withdrawal denies consent and clears accessible analytics cookies', () => {
-  const result = runPage({ consent: 'granted' });
-  const manage = result.elements.find((element) => element.textContent === 'Çerez tercihleri');
-  const reject = result.elements.find((element) => element.textContent === 'Reddet');
+  const result = runPage({ consent: 'granted', preferences: true });
+  const reject = result.elements.find((element) => element.id === 'analytics-reject');
 
   finishGoogleLoad(result);
-  manage.listeners.click();
   reject.listeners.click();
 
   assert.equal(result.storage.get('cc_analytics_consent_v1'), 'denied');
@@ -162,11 +167,9 @@ test('withdrawal denies consent and clears accessible analytics cookies', () => 
 });
 
 test('withdrawal while Google is loading cancels the queued page view and delayed collection', () => {
-  const result = runPage({ consent: 'granted' });
-  const manage = result.elements.find((element) => element.textContent === 'Çerez tercihleri');
-  const reject = result.elements.find((element) => element.textContent === 'Reddet');
+  const result = runPage({ consent: 'granted', preferences: true });
+  const reject = result.elements.find((element) => element.id === 'analytics-reject');
 
-  manage.listeners.click();
   reject.listeners.click();
   assert.equal(result.window['ga-disable-G-W92EZDY9L4'], true);
 
@@ -177,15 +180,12 @@ test('withdrawal while Google is loading cancels the queued page view and delaye
 });
 
 test('renewed acceptance re-enables collection and sends one fresh page view', () => {
-  const result = runPage({ consent: 'granted' });
-  const manage = result.elements.find((element) => element.textContent === 'Çerez tercihleri');
-  const reject = result.elements.find((element) => element.textContent === 'Reddet');
-  const accept = result.elements.find((element) => element.textContent === 'Analizi kabul et');
+  const result = runPage({ consent: 'granted', preferences: true });
+  const reject = result.elements.find((element) => element.id === 'analytics-reject');
+  const accept = result.elements.find((element) => element.id === 'analytics-accept');
 
   finishGoogleLoad(result);
-  manage.listeners.click();
   reject.listeners.click();
-  manage.listeners.click();
   accept.listeners.click();
 
   assert.equal(result.window['ga-disable-G-W92EZDY9L4'], false);
@@ -194,17 +194,50 @@ test('renewed acceptance re-enables collection and sends one fresh page view', (
 });
 
 test('reject and re-accept during loading emits only the latest accepted page view', () => {
-  const result = runPage({ consent: 'granted' });
-  const manage = result.elements.find((element) => element.textContent === 'Çerez tercihleri');
-  const reject = result.elements.find((element) => element.textContent === 'Reddet');
-  const accept = result.elements.find((element) => element.textContent === 'Analizi kabul et');
+  const result = runPage({ consent: 'granted', preferences: true });
+  const reject = result.elements.find((element) => element.id === 'analytics-reject');
+  const accept = result.elements.find((element) => element.id === 'analytics-accept');
 
-  manage.listeners.click();
   reject.listeners.click();
-  manage.listeners.click();
   accept.listeners.click();
   finishGoogleLoad(result);
 
   assert.equal(result.window['ga-disable-G-W92EZDY9L4'], false);
   assert.equal(result.calls.filter((call) => call[0] === 'event' && call[1] === 'page_view').length, 1);
+});
+
+test('public pages offer a privacy footer link without any dialog or buttons', () => {
+  for (const [lang, href] of [['tr', 'gizlilik.html'], ['en', 'privacy.html']]) {
+    for (const consent of [undefined, 'granted', 'denied']) {
+      const result = runPage({ lang, consent });
+      assert.equal(result.footer.children[0].href, href);
+      assert.equal(result.elements.some((element) => ['section', 'button'].includes(element.tagName)), false);
+      assert.equal(result.appendedScripts.length, consent === 'granted' ? 1 : 0);
+    }
+  }
+});
+
+test('privacy pages start off and only load Google after an explicit click', () => {
+  for (const [lang, off, on] of [['tr', 'Analiz kapalı.', 'Analiz açık.'], ['en', 'Analytics is off.', 'Analytics is on.']]) {
+    const result = runPage({ lang, preferences: true });
+    const status = result.elements.find((element) => element.id === 'analytics-status');
+    assert.equal(result.appendedScripts.length, 0);
+    assert.equal(status.textContent, off);
+    result.elements.find((element) => element.id === 'analytics-accept').listeners.click();
+    assert.equal(result.storage.get('cc_analytics_consent_v1'), 'granted');
+    assert.equal(status.textContent, on);
+    finishGoogleLoad(result);
+    assert.equal(result.calls.filter((call) => call[0] === 'event' && call[1] === 'page_view').length, 1);
+  }
+});
+
+test('privacy choices work with a query or fragment without loading Google', () => {
+  const result = runPage({ preferences: true, search: '?private', hash: '#main' });
+  result.elements.find((element) => element.id === 'analytics-accept').listeners.click();
+  assert.equal(result.storage.get('cc_analytics_consent_v1'), 'granted');
+  assert.equal(result.window['ga-disable-G-W92EZDY9L4'], true);
+  assert.equal(result.appendedScripts.length, 0);
+  result.elements.find((element) => element.id === 'analytics-reject').listeners.click();
+  assert.equal(result.storage.get('cc_analytics_consent_v1'), 'denied');
+  assert.ok(result.cookieWrites.some((value) => value.startsWith('_ga=')));
 });
