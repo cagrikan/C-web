@@ -29,6 +29,7 @@ jobs:
       - name: Smoke test responsive pages and gallery
         env:
           CHECK_FRACTIONAL_CTO_CTA: '1'
+          CHECK_COLLECTION_LAZY: '1'
         run: node tests/browser-smoke.mjs
       - name: Save browser QA evidence
         if: always()
