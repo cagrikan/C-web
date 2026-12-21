@@ -514,9 +514,12 @@ def validate_published_collection(pages: dict[str, ParsedPage], errors: list[str
             "remain unconfirmed",
             "require separate confirmation",
             "unverified promise",
+            "operating condition is unconfirmed",
+            "operating condition are unconfirmed",
             "alt sürümü",
             "ayrıca belirlenmeli",
             "doğrulanmadan teknik",
+            "çalışma durumu doğrulanmadı",
         )
         if any(text in visible for text in removed_detail_copy):
             errors.append(f"{filename}: removed detail warning copy is still visible")
