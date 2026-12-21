@@ -137,10 +137,7 @@ def picture(item: dict, lang: str, detail: bool = False, *, lazy: bool = False) 
         return primary
     originals = item.get("reference_photos", [])
     scenes = thumbnails(images[1:], title, "illustrative view" if lang == "en" else "temsili görünüm")
-    caption = "AI-generated illustrative scene." if lang == "en" else "Yapay zekâyla hazırlanmış temsili sahne."
-    if scenes:
-        caption = "AI-generated illustrative scenes." if lang == "en" else "Yapay zekâyla hazırlanmış temsili sahneler."
-    figure = f'<figure class="collection-figure">{primary}{scenes}<figcaption>{caption}</figcaption></figure>'
+    figure = f'<figure class="collection-figure">{primary}{scenes}</figure>'
     if not originals:
         return figure
     label = "Original photographs" if lang == "en" else "Orijinal fotoğraflar"

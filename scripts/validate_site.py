@@ -493,9 +493,6 @@ def validate_published_collection(pages: dict[str, ParsedPage], errors: list[str
             errors.append(f"{filename}: missing product-specific enquiry CTA")
         if not should_offer and has_mailto:
             errors.append(f"{filename}: display-only record must not expose an enquiry CTA")
-        disclosure = "ai-generated illustrative scene" if filename.startswith("collection-") else "yapay zekâyla hazırlanmış temsili sahne"
-        if disclosure not in visible:
-            errors.append(f"{filename}: missing short AI-scene caption")
         expected_cta = "send an offer" if filename.startswith("collection-") else "teklif gönder"
         if should_offer and expected_cta not in visible:
             errors.append(f"{filename}: missing offer CTA")
@@ -514,12 +511,14 @@ def validate_published_collection(pages: dict[str, ParsedPage], errors: list[str
             "remain unconfirmed",
             "require separate confirmation",
             "unverified promise",
+            "ai-generated illustrative scene",
             "operating condition is unconfirmed",
             "operating condition are unconfirmed",
             "alt sürümü",
             "ayrıca belirlenmeli",
             "doğrulanmadan teknik",
             "çalışma durumu doğrulanmadı",
+            "yapay zekâyla hazırlanmış temsili sahne",
         )
         if any(text in visible for text in removed_detail_copy):
             errors.append(f"{filename}: removed detail warning copy is still visible")
