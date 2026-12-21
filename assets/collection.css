@@ -150,6 +150,11 @@
   object-fit: contain;
 }
 
+.collection-card .collection-photo img {
+  position: absolute;
+  inset: 0;
+}
+
 .collection-photo--portrait {
   background: #181715;
 }
@@ -475,6 +480,7 @@
   }
 
   .collection-card .collection-photo--portrait img {
+    position: static;
     width: 100%;
     height: auto;
   }

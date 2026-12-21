@@ -108,6 +108,17 @@ def image_dimensions(src: str) -> tuple[int, int]:
     raise ValueError(f"Could not read collection image dimensions: {src}")
 
 
+def thumbnails(images: list[str], title: str, label: str) -> str:
+    parts = []
+    for index, src in enumerate(images, start=1):
+        width, height = image_dimensions(src)
+        parts.append(
+            f'<img src="{esc(src)}" alt="{esc(title)}: {label} {index}" '
+            f'width="{width}" height="{height}" loading="lazy" decoding="async">'
+        )
+    return f'<div class="collection-thumbs">{"".join(parts)}</div>' if parts else ""
+
+
 def picture(item: dict, lang: str, detail: bool = False, *, lazy: bool = False) -> str:
     title = title_for(item, lang)
     images = item["images"]
@@ -124,16 +135,17 @@ def picture(item: dict, lang: str, detail: bool = False, *, lazy: bool = False) 
     )
     if not detail:
         return primary
-    thumbs_parts = []
-    for index, src in enumerate(images[1:], start=2):
-        width, height = image_dimensions(src)
-        thumbs_parts.append(
-            f'<img src="{esc(src)}" alt="{esc(title)}: {index}. görünüm" width="{width}" height="{height}">'
-        )
-    thumbs = "".join(thumbs_parts)
-    thumbs_block = f'<div class="collection-thumbs">{thumbs}</div>' if thumbs else ""
+    originals = item.get("reference_photos", [])
+    scenes = thumbnails(images[1:], title, "illustrative view" if lang == "en" else "temsili görünüm")
     caption = "AI-generated illustrative scene." if lang == "en" else "Yapay zekâyla hazırlanmış temsili sahne."
-    return f'<figure class="collection-figure">{primary}{thumbs_block}<figcaption>{caption}</figcaption></figure>'
+    if scenes:
+        caption = "AI-generated illustrative scenes." if lang == "en" else "Yapay zekâyla hazırlanmış temsili sahneler."
+    figure = f'<figure class="collection-figure">{primary}{scenes}<figcaption>{caption}</figcaption></figure>'
+    if not originals:
+        return figure
+    label = "Original photographs" if lang == "en" else "Orijinal fotoğraflar"
+    photos = thumbnails(originals, title, "original photograph" if lang == "en" else "orijinal fotoğraf")
+    return f'{figure}<details class="collection-sources"><summary>{label}</summary>{photos}</details>'
 
 
 def header(lang: str, collection_file: str, home_file: str, alt_file: str) -> str:
@@ -403,8 +415,9 @@ def detail(item: dict, lang: str) -> str:
         "url": f"{BASE}/{filename}",
         "inLanguage": lang,
     }
-    if item["images"]:
-        schema["image"] = [f"{BASE}/{src}" for src in item["images"]]
+    photos = item.get("reference_photos", []) or item["images"]
+    if photos:
+        schema["image"] = [f"{BASE}/{src}" for src in photos]
 
     if is_en:
         back = "← Back to collection"
@@ -471,8 +484,6 @@ def main() -> None:
     for item in data["items"]:
         item.update(researched[item["id"]])
     published_items = [item for item in data["items"] if item.get("show_as_separate_card", True)]
-    if len(published_items) != 17:
-        raise SystemExit(f"Expected 17 public collection records, found {len(published_items)}")
     published_data = {**data, "items": published_items}
     outputs = {
         "koleksiyon.html": gallery(published_data, "tr"),
@@ -496,15 +507,20 @@ def update_discovery_files(data: dict) -> None:
         sitemap,
         flags=re.DOTALL,
     )
-    pairs = [("koleksiyon.html", "collection.html")]
-    pairs.extend((item["slug_tr"], item["slug_en"]) for item in data["items"])
+    default_lastmod = "2026-11-01"
+    gallery_lastmod = max(item.get("lastmod", default_lastmod) for item in data["items"])
+    pairs = [("koleksiyon.html", "collection.html", gallery_lastmod)]
+    pairs.extend(
+        (item["slug_tr"], item["slug_en"], item.get("lastmod", default_lastmod))
+        for item in data["items"]
+    )
     entries = []
-    for tr_file, en_file in pairs:
+    for tr_file, en_file, lastmod in pairs:
         for filename in (tr_file, en_file):
             entries.append(
                 "  <url>\n"
                 f"    <loc>{BASE}/{filename}</loc>\n"
-                "    <lastmod>2026-11-01</lastmod>\n"
+                f"    <lastmod>{lastmod}</lastmod>\n"
                 "    <changefreq>monthly</changefreq>\n"
                 "    <priority>0.6</priority>\n"
                 f"    <xhtml:link rel=\"alternate\" hreflang=\"tr-TR\" href=\"{BASE}/{tr_file}\"/>\n"

@@ -87,7 +87,7 @@ PUBLISHED_GALLERY_URLS = {f"{BASE_URL}/koleksiyon.html", f"{BASE_URL}/collection
 PUBLISHED_COLLECTION_IMAGES = {
     image
     for item in PUBLIC_COLLECTION_ITEMS
-    for image in item.get("images", [])
+    for image in [*item.get("images", []), *item.get("reference_photos", [])]
 }
 
 FAQ_SECTION_MARKERS = (
@@ -493,7 +493,7 @@ def validate_published_collection(pages: dict[str, ParsedPage], errors: list[str
             errors.append(f"{filename}: missing product-specific enquiry CTA")
         if not should_offer and has_mailto:
             errors.append(f"{filename}: display-only record must not expose an enquiry CTA")
-        disclosure = "ai-generated illustrative scene." if filename.startswith("collection-") else "yapay zekâyla hazırlanmış temsili sahne."
+        disclosure = "ai-generated illustrative scene" if filename.startswith("collection-") else "yapay zekâyla hazırlanmış temsili sahne"
         if disclosure not in visible:
             errors.append(f"{filename}: missing short AI-scene caption")
         expected_cta = "send an offer" if filename.startswith("collection-") else "teklif gönder"
