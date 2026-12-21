@@ -159,6 +159,21 @@
   background: #181715;
 }
 
+.collection-image-badge {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: rgba(22, 20, 18, 0.82);
+  color: #fff;
+  font-size: 0.875rem;
+  line-height: 1;
+}
+
 .collection-placeholder {
   padding: 1.5rem;
   color: #4a4743;
@@ -263,6 +278,14 @@
   background: var(--collection-matte);
   object-fit: contain;
   border: 0;
+}
+
+.collection-thumb {
+  position: relative;
+}
+
+.collection-thumb img {
+  display: block;
 }
 
 .collection-detail-copy h1 {

@@ -108,13 +108,17 @@ def image_dimensions(src: str) -> tuple[int, int]:
     raise ValueError(f"Could not read collection image dimensions: {src}")
 
 
-def thumbnails(images: list[str], title: str, label: str) -> str:
+def image_badge(label: str) -> str:
+    return f'<span class="collection-image-badge" role="img" aria-label="{esc(label)}" title="{esc(label)}">✦</span>'
+
+
+def thumbnails(images: list[str], title: str, label: str, badge_label: str) -> str:
     parts = []
     for index, src in enumerate(images, start=1):
         width, height = image_dimensions(src)
         parts.append(
-            f'<img src="{esc(src)}" alt="{esc(title)}: {label} {index}" '
-            f'width="{width}" height="{height}" loading="lazy" decoding="async">'
+            f'<div class="collection-thumb"><img src="{esc(src)}" alt="{esc(title)}: {label} {index}" '
+            f'width="{width}" height="{height}" loading="lazy" decoding="async">{image_badge(badge_label)}</div>'
         )
     return f'<div class="collection-thumbs">{"".join(parts)}</div>' if parts else ""
 
@@ -125,26 +129,25 @@ def picture(item: dict, lang: str, detail: bool = False, *, lazy: bool = False) 
     if not images:
         return placeholder(title)
     scene_suffix = "representative interior scene" if lang == "en" else "temsili mekân sahnesi"
+    badge_label = "AI-generated scene" if lang == "en" else "Yapay zekâ sahnesi"
     primary_width, primary_height = image_dimensions(images[0])
     orientation_class = " collection-photo--portrait" if primary_height > primary_width else ""
     loading = 'loading="lazy" decoding="async"' if lazy else 'loading="eager" decoding="sync"'
     primary = (
         f'<div class="collection-photo{orientation_class}">'
         f'<img src="{esc(images[0])}" alt="{esc(title)}, {scene_suffix}" width="{primary_width}" height="{primary_height}" {loading}>'
-        "</div>"
+        f'{image_badge(badge_label)}</div>'
     )
     if not detail:
         return primary
     originals = item.get("reference_photos", [])
-    scenes = thumbnails(images[1:], title, "illustrative view" if lang == "en" else "temsili görünüm")
-    caption = "AI-generated illustrative scene." if lang == "en" else "Yapay zekâyla hazırlanmış temsili sahne."
-    if scenes:
-        caption = "AI-generated illustrative scenes." if lang == "en" else "Yapay zekâyla hazırlanmış temsili sahneler."
-    figure = f'<figure class="collection-figure">{primary}{scenes}<figcaption>{caption}</figcaption></figure>'
+    scenes = thumbnails(images[1:], title, "illustrative view" if lang == "en" else "temsili görünüm", badge_label)
+    figure = f'<figure class="collection-figure">{primary}{scenes}</figure>'
     if not originals:
         return figure
     label = "Original photographs" if lang == "en" else "Orijinal fotoğraflar"
-    photos = thumbnails(originals, title, "original photograph" if lang == "en" else "orijinal fotoğraf")
+    original_label = "Original photograph" if lang == "en" else "Orijinal fotoğraf"
+    photos = thumbnails(originals, title, original_label, original_label)
     return f'{figure}<details class="collection-sources"><summary>{label}</summary>{photos}</details>'
 
 
