@@ -118,11 +118,11 @@ try{
         }
       }
       if(info.gallery.count){
-        assert.equal(info.gallery.count,17,id+': collection card count');
+        assert.equal(info.gallery.count,18,id+': collection card count');
         assert.ok(info.gallery.firstImagesLoaded,id+': first two collection images failed');
         if(process.env.CHECK_COLLECTION_LAZY==='1'){
           assert.equal(info.gallery.eager,2,id+': eager image count');
-          assert.equal(info.gallery.lazy,15,id+': lazy image count');
+          assert.equal(info.gallery.lazy,16,id+': lazy image count');
         }
         info.gallery.initialRequestCount=images.size;
         info.gallery.initialSourceBytes=[...images.values()].reduce((a,b)=>a+b,0);
@@ -131,15 +131,23 @@ try{
           shown:[...document.querySelectorAll('.collection-card')].filter(x=>!x.hidden).length,
           pressed:document.querySelector('.collection-filter[data-filter="computing"]').getAttribute('aria-pressed')
         }));
-        assert.ok(filtered.shown>0&&filtered.shown<17,id+': filter did not narrow results');
+        assert.ok(filtered.shown>0&&filtered.shown<18,id+': filter did not narrow results');
         assert.equal(filtered.pressed,'true',id+': wrong pressed state');
         await page.click('.collection-filter[data-filter="all"]');
         const reset=await page.evaluate(()=>[...document.querySelectorAll('.collection-card')].filter(x=>!x.hidden).length);
-        assert.equal(reset,17,id+': reset filter failed');
+        assert.equal(reset,18,id+': reset filter failed');
         await page.evaluate(()=>document.querySelector('.collection-card:last-child')?.scrollIntoView());
         await new Promise(resolve=>setTimeout(resolve,900));
         info.gallery.afterScrollRequestCount=images.size;
         info.gallery.afterScrollSourceBytes=[...images.values()].reduce((a,b)=>a+b,0);
+        const clipped=await page.$$eval('.collection-card .collection-photo img', nodes=>
+          nodes.filter(img=>{
+            const frame=img.parentElement.getBoundingClientRect();
+            const photo=img.getBoundingClientRect();
+            return Math.abs(frame.width-photo.width)>1 || Math.abs(frame.height-photo.height)>1 ||
+              getComputedStyle(img).objectFit!=='contain';
+          }).map(img=>img.getAttribute('src')));
+        assert.deepEqual(clipped,[],id+': gallery images do not fit their frames');
         await page.evaluate(()=>window.scrollTo(0,0));
       }
       if(['index.html','index_en.html','fractional-cto-danismanligi.html',

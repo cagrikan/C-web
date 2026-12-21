@@ -356,6 +356,28 @@
       ],
       "label_notes_tr": "İmza yakın planında Vitalie Grișciuc ve 1998 tarihi görülüyor.",
       "label_notes_en": "The close-up shows the signature Vitalie Grișciuc and the date 1998."
+    },
+    {
+      "id": "zenit-photosniper",
+      "slug_tr": "koleksiyon-zenit-photosniper.html",
+      "slug_en": "collection-zenit-photosniper.html",
+      "title": "Zenit Photo Sniper",
+      "category_tr": "Fotoğraf & Sinema",
+      "category_en": "Photography & Cinema",
+      "status": "open-to-offers",
+      "images": [
+        "assets/collection/zenit-photosniper-scene.jpg",
+        "assets/collection/zenit-photosniper-top-scene.jpg",
+        "assets/collection/zenit-photosniper-case-scene.jpg",
+        "assets/collection/zenit-photosniper-case-detail-scene.jpg"
+      ],
+      "lastmod": "2026-12-21",
+      "reference_photos": [
+        "assets/collection/zenit-photosniper-front.jpg",
+        "assets/collection/zenit-photosniper-top.jpg",
+        "assets/collection/zenit-photosniper-case.jpg",
+        "assets/collection/zenit-photosniper-case-detail.jpg"
+      ]
     }
   ]
 }

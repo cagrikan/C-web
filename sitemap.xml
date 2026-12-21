@@ -146,7 +146,7 @@
   </url>
   <url>
     <loc>https://cagricakir.com.tr/koleksiyon.html</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="tr-TR" href="https://cagricakir.com.tr/koleksiyon.html"/>
@@ -155,7 +155,7 @@
   </url>
   <url>
     <loc>https://cagricakir.com.tr/collection.html</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="tr-TR" href="https://cagricakir.com.tr/koleksiyon.html"/>
@@ -467,5 +467,23 @@
     <xhtml:link rel="alternate" hreflang="tr-TR" href="https://cagricakir.com.tr/koleksiyon-vitalie-grisciuc-surreal-kompozisyon.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://cagricakir.com.tr/collection-vitalie-grisciuc-surreal-composition.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://cagricakir.com.tr/koleksiyon-vitalie-grisciuc-surreal-kompozisyon.html"/>
+  </url>
+  <url>
+    <loc>https://cagricakir.com.tr/koleksiyon-zenit-photosniper.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="tr-TR" href="https://cagricakir.com.tr/koleksiyon-zenit-photosniper.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://cagricakir.com.tr/collection-zenit-photosniper.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cagricakir.com.tr/koleksiyon-zenit-photosniper.html"/>
+  </url>
+  <url>
+    <loc>https://cagricakir.com.tr/collection-zenit-photosniper.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="tr-TR" href="https://cagricakir.com.tr/koleksiyon-zenit-photosniper.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://cagricakir.com.tr/collection-zenit-photosniper.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cagricakir.com.tr/koleksiyon-zenit-photosniper.html"/>
   </url>
 </urlset>
