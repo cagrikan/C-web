@@ -525,6 +525,13 @@ def validate_published_collection(pages: dict[str, ParsedPage], errors: list[str
         nodes = [node for value in page.json_ld for node in flatten_json_ld(value)]
         if any(node.get("@type") == "Offer" for node in nodes):
             errors.append(f"{filename}: collection records must not expose Offer JSON-LD")
+        records = [node for node in nodes if node.get("@type") in {"IndividualProduct", "VisualArtwork"}]
+        image_urls = [
+            f"{BASE_URL}/{image['src']}" for image in page.images
+            if (image.get("src") or "").startswith("assets/collection/")
+        ]
+        if len(records) != 1 or records[0].get("image", []) != image_urls:
+            errors.append(f"{filename}: JSON-LD images must match the detail page images")
 
         is_revox = filename in {"koleksiyon-revox-b77.html", "collection-revox-b77.html"}
         if is_revox:

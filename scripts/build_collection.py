@@ -414,11 +414,11 @@ def detail(item: dict, lang: str) -> str:
         "@context": "https://schema.org",
         "@type": "VisualArtwork" if item["id"] == "vitalie-grisciuc-surreal-composition" else "IndividualProduct",
         "name": item_title,
-        "description": excerpt,
+        "description": description,
         "url": f"{BASE}/{filename}",
         "inLanguage": lang,
     }
-    photos = item.get("reference_photos", []) or item["images"]
+    photos = [*item["images"], *item.get("reference_photos", [])]
     if photos:
         schema["image"] = [f"{BASE}/{src}" for src in photos]
 
@@ -538,8 +538,8 @@ def update_discovery_files(data: dict) -> None:
     llms = llms_path.read_text(encoding="utf-8")
     marker = "## Personal collection"
     links = "\n".join(
-        f"- {item['title_en'] if item.get('title_en') else item['title']}: "
-        f"{BASE}/{item['slug_tr']} | {BASE}/{item['slug_en']}"
+        f"- [{title_for(item, 'en')}]({BASE}/{item['slug_en']}) "
+        f"([Türkçe]({BASE}/{item['slug_tr']})): {item['excerpt_en']}"
         for item in data["items"]
     )
     block = (
